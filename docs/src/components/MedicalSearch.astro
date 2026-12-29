@@ -1,0 +1,188 @@
+---
+// MedicalSearch.astro - Dynamic search across all medical standards
+// Built at compile time from public JSON data
+import icd10 from "../../public/icd10.json";
+import loinc from "../../public/loinc.json";
+import rxnorm from "../../public/rxnorm.json";
+import snomed from "../../public/snomed.json";
+
+const SEARCH_INDEX = [
+  ...icd10.data.map(d => ({ ...d, standard: 'icd-10', url: `/medical-standards/icd-10/${d.code}` })),
+  ...loinc.data.map(d => ({ ...d, standard: 'loinc', url: `/medical-standards/loinc/${d.code}` })),
+  ...rxnorm.data.map(d => ({ ...d, standard: 'rxnorm', url: `/medical-standards/rxnorm/${d.code}` })),
+  ...snomed.data.map(d => ({ ...d, standard: 'snomed', url: `/medical-standards/snomed/${d.code}` })),
+].map(item => ({
+  code: item.code,
+  name: item.displayName || item.name,
+  standard: item.standard,
+  url: item.url
+}));
+---
+
+<div class="med-search" id="medical-search">
+  <div class="med-search-bar">
+    <svg class="med-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="search" class="med-search-input" placeholder={`Search ${SEARCH_INDEX.length} medical codes (ICD-10, LOINC, RxNorm, SNOMED CT)...`} aria-label="Search medical standards" autocomplete="off" />
+    <kbd class="med-search-hint">Ctrl+K</kbd>
+  </div>
+  <div class="med-search-results search-results" id="search-results" hidden>
+    <div class="med-search-info"><span id="result-count">0</span> results</div>
+    <div class="med-search-list" id="search-list"></div>
+  </div>
+  <div class="med-search-empty" id="search-empty" hidden>
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <p>No codes found. Try a different search term.</p>
+  </div>
+</div>
+
+<script define:vars={{ SEARCH_INDEX }}>
+(function() {
+  const searchInput = document.getElementById('medical-search')?.querySelector('.med-search-input');
+  if (!searchInput) return;
+
+  const resultsDiv = document.getElementById('search-results');
+  const emptyDiv = document.getElementById('search-empty');
+  const listEl = document.getElementById('search-list');
+  const countEl = document.getElementById('result-count');
+
+  // Keyboard shortcut: Ctrl+K to focus search
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim().toLowerCase();
+    if (!query) {
+      resultsDiv.hidden = true;
+      emptyDiv.hidden = true;
+      return;
+    }
+
+    // Search both code and name fields
+    const results = SEARCH_INDEX.filter(item => {
+      return item.code.toLowerCase().includes(query) ||
+             item.name.toLowerCase().includes(query);
+    }).slice(0, 30);
+
+    if (results.length === 0) {
+      resultsDiv.hidden = true;
+      emptyDiv.hidden = false;
+      return;
+    }
+
+    emptyDiv.hidden = true;
+    resultsDiv.hidden = false;
+    countEl.textContent = results.length;
+
+    listEl.innerHTML = results.map(item => {
+      const standardColors = {
+        'icd-10': '#10B981',
+        'loinc': '#3B82F6',
+        'rxnorm': '#F59E0B',
+        'snomed': '#8B5CF6',
+      };
+      const color = standardColors[item.standard] || '#6B7280';
+      const standardLabel = item.standard.toUpperCase();
+      return `<a href="${item.url}" class="med-search-item" style="--accent: ${color}">
+        <span class="msi-standard" style="background: ${color}22; color: ${color}">${standardLabel}</span>
+        <span class="msi-code" style="color: ${color}">${highlight(item.code, query)}</span>
+        <span class="msi-name">${highlight(item.name, query)}</span>
+      </a>`;
+    }).join('');
+  });
+
+  function highlight(text, query) {
+    if (!text) return '';
+    const idx = text.toLowerCase().indexOf(query);
+    if (idx === -1) return text;
+    return text.slice(0, idx) + '<strong>' + text.slice(idx, idx + query.length) + '</strong>' + text.slice(idx + query.length);
+  }
+})();
+</script>
+
+<style is:global>
+  .med-search { margin: 2rem 0; position: relative; }
+  .med-search-bar {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+  }
+  .med-search-bar:focus-within {
+    border-color: rgba(16,185,129,0.4);
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.08);
+    background: rgba(255,255,255,0.05);
+  }
+  .med-search-icon { color: #6B7280; flex-shrink: 0; }
+  .med-search-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--color-foreground);
+    font-size: 0.9rem;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+  }
+  .med-search-input::placeholder { color: #6B7280; }
+  .med-search-hint {
+    padding: 0.15rem 0.4rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    font-size: 0.7rem;
+    color: var(--color-bone-dark);
+    opacity: 0.8;
+    font-family: 'Fira Code', monospace;
+  }
+  .med-search-results {
+    margin-top: 0.5rem;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    background: rgba(20,20,20,0.95);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    z-index: 100;
+    position: absolute;
+    width: 100%;
+  }
+  .med-search-info {
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+    color: #6B7280;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .med-search-list { max-height: 400px; overflow-y: auto; }
+  .med-search-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    text-decoration: none;
+    transition: background 0.2s ease;
+    border-bottom: 1px solid rgba(255,255,255,0.02);
+  }
+  .med-search-item:hover { background: rgba(255,255,255,0.03); }
+  .med-search-item:last-child { border-bottom: none; }
+  .msi-standard {
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .msi-code { font-size: 0.85rem; font-weight: 600; font-family: 'Fira Code', monospace; min-width: 80px; }
+  .msi-name { font-size: 0.85rem; color: #9CA3AF; }
+  .msi-name strong { color: #E5E7EB; font-weight: 600; }
+  .med-search-empty {
+    margin-top: 0.5rem;
+    padding: 2rem;
+    text-align: center;
+    color: #6B7280;
+  }
+  .med-search-empty p { font-size: 0.85rem; }
+</style>

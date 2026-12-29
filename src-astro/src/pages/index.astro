@@ -1,0 +1,14 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Hero from '../components/landing/Hero.astro';
+import Sections from '../components/landing/Sections.astro';
+import FamilySection from '../components/landing/FamilySection.astro';
+
+export const prerender = true;
+---
+
+<SiteLayout title="OrionHealth — Tu salud, soberana y privada" variant="site">
+  <Hero />
+  <FamilySection />
+  <Sections />
+</SiteLayout>

@@ -1,0 +1,16 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+<SiteLayout title="OrionHealth — Offline" variant="site">
+  <section class="offline">
+    <h1>Estás sin conexión</h1>
+    <p>Lo que ya abriste sigue disponible: tu bóveda y la base médica funcionan sin internet.</p>
+    <a href="/app">Abrir la app</a>
+  </section>
+</SiteLayout>
+
+<style>
+  .offline { max-width: 600px; margin: 2rem auto; padding: 1rem; text-align: center; }
+  h1 { font-family: var(--oh-font-mono); }
+  a { display: inline-block; padding: 0.5rem 1rem; background: var(--oh-accent); color: #fff; text-decoration: none; border-radius: var(--oh-radius); font-weight: 600; }
+</style>

@@ -1,0 +1,43 @@
+{
+  "name": "ihce-gateway-backend",
+  "version": "1.0.0",
+  "description": "Gateway para IHCE Colombia (FHIR R4 + OAuth 2.0) + Email Citas Parser",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "ihce",
+    "fhir",
+    "colombia",
+    "salud",
+    "email-citas"
+  ],
+  "author": "iberi22",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "axios": "^1.6.0",
+    "body-parser": "^2.2.2",
+    "connect-redis": "^10.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.7",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "fhirclient": "^3.0.0",
+    "googleapis": "^185.0.0",
+    "imapflow": "^2.3.0",
+    "mailparser": "^3.9.9",
+    "node-oauth": "^0.3.0",
+    "open": "^11.0.4",
+    "redis": "^6.3.0",
+    "session-file-store": "^1.5.0",
+    "uuid": "^14.0.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

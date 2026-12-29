@@ -1,0 +1,27 @@
+{
+	"name": "@orionhealth/malla-medica",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Credenciales medicas sobre la malla @swal/edge-mesh: credencial, aval, registro profesional y su formato de cable cifrado y firmado (dominio OrionHealth, extraido de cores/edge-mesh).",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"build": "tsc",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@swal/edge-mesh": "^0.2.0"
+	},
+	"devDependencies": {
+		"typescript": "^7.0.2",
+		"vitest": "^5.0.3"
+	}
+}
