@@ -1,11 +1,6 @@
 name: deploy-astro
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "src-astro/**"
-      - ".github/workflows/deploy-astro.yml"
   workflow_dispatch:
 
 permissions:
@@ -31,9 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-        with: { version: 9 }
+        with: { version: 11 }
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: pnpm, cache-dependency-path: src-astro/pnpm-lock.yaml }
+        with: { node-version: 24, cache: pnpm, cache-dependency-path: src-astro/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile
         working-directory: src-astro
       - run: pnpm run check
@@ -50,9 +45,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-        with: { version: 9 }
+        with: { version: 11 }
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: pnpm, cache-dependency-path: src-astro/pnpm-lock.yaml }
+        with: { node-version: 24, cache: pnpm, cache-dependency-path: src-astro/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile
       - name: Build SSR
         run: pnpm run build

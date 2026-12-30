@@ -49,6 +49,11 @@ jobs:
       - name: Generate code (build_runner)
         run: dart run build_runner build --delete-conflicting-outputs
 
+      - name: Generate code in local packages (build_runner)
+        run: |
+          (cd packages/health_wallet && flutter pub get && dart run build_runner build --delete-conflicting-outputs)
+          (cd packages/isar_agent_memory && flutter pub get && dart run build_runner build --delete-conflicting-outputs)
+
       # Isar tests call Isar.initializeIsarCore(download: true), but flutter_test
       # replaces HttpClient, so the in-test download returns 400. Pre-download
       # the native library instead: Isar looks for it next to the test script
