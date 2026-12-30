@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:orionhealth_health/features/auth/infrastructure/services/encryption_service.dart';
 import 'package:orionhealth_health/features/medications/domain/entities/medication.dart';
 import 'package:orionhealth_health/features/medications/infrastructure/repositories/isar_medication_repository.dart';
 import 'package:orionhealth_health/features/medications/infrastructure/services/pharmacy_api_service.dart';
@@ -9,11 +10,14 @@ import 'package:path/path.dart' as p;
 
 class MockPharmacyApiService extends Mock implements PharmacyApiService {}
 
+class MockEncryptionService extends Mock implements EncryptionService {}
+
 void main() {
   late Isar isar;
   late IsarMedicationRepository repository;
   late String testDir;
   late MockPharmacyApiService mockApiService;
+  late MockEncryptionService mockEncryptionService;
 
   setUpAll(() async {
     testDir = p.join(Directory.current.path, 'test_db_medications');
@@ -26,7 +30,16 @@ void main() {
       directory: testDir,
     );
     mockApiService = MockPharmacyApiService();
-    repository = IsarMedicationRepository(isar, mockApiService);
+    mockEncryptionService = MockEncryptionService();
+    when(() => mockEncryptionService.encryptHealthData(any()))
+        .thenAnswer((inv) async => inv.positionalArguments[0] as String);
+    when(() => mockEncryptionService.decryptHealthData(any()))
+        .thenAnswer((inv) async => inv.positionalArguments[0] as String);
+    repository = IsarMedicationRepository(
+      isar,
+      mockApiService,
+      mockEncryptionService,
+    );
   });
 
   tearDownAll(() async {
