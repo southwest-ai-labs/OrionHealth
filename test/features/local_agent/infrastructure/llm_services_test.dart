@@ -108,7 +108,7 @@ void main() {
         });
 
         final response = result.toString();
-        expect(response, contains('Modo local no disponible'));
+        expect(response, contains('OrionHealth (modo offline)'));
       },
     );
   });
