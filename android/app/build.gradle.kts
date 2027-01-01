@@ -76,7 +76,7 @@ flutter {
 }
 
 dependencies {
-    implementation("com.google.mlkit:genai-prompt:1.0.0-beta4")
+    implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("com.google.android.gms:play-services-tasks:18.4.1")
 }
 
